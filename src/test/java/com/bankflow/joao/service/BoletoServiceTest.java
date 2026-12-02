@@ -5,6 +5,7 @@ import com.bankflow.joao.domain.Conta;
 import com.bankflow.joao.domain.Usuario;
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusBoleto;
+import com.bankflow.joao.domain.roles.StatusConta;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import com.bankflow.joao.dto.request.BoletoRequest;
 import com.bankflow.joao.dto.response.BoletoResponse;
@@ -29,7 +30,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -105,6 +107,24 @@ public class BoletoServiceTest {
             ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.criarBoletoCliente(req, auth));
 
             assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+            verify(contaRepository).findById(1L);
+        }
+
+        @Test
+        void criarBoleto_erro_conta_encerrada() {
+            Conta conta = new Conta();
+            conta.setStatus(StatusConta.ENCERRADA);
+            Usuario usuario = new Usuario(1L, "jao", "012-121-211-21", "joao1234@gmail.com", "1234", Role.CLIENTE, StatusUsuario.ATIVO, List.of(conta));
+            BoletoRequest req = new BoletoRequest(1L, "A", new BigDecimal("100.00"), LocalDate.of(2040, 5, 21));
+            conta.setUsuario(usuario);
+
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao1234@gmail.com", null, List.of());
+
+            when(contaRepository.findById(1L)).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.criarBoletoCliente(req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
             verify(contaRepository).findById(1L);
         }
 
