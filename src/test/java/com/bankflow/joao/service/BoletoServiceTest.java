@@ -91,8 +91,21 @@ public class BoletoServiceTest {
             verify(contaRepository).findById(1L);
         }
 
+        @Test
         void criarBoleto_erro_authentication() {
+            Conta conta = new Conta();
+            Usuario usuario = new Usuario(1L, "jao", "012-121-211-21", "joao1234@gmail.com", "1234", Role.CLIENTE, StatusUsuario.ATIVO, List.of(conta));
+            BoletoRequest req = new BoletoRequest(1L, "A", new BigDecimal("100.00"), LocalDate.of(2040, 5, 21));
+            conta.setUsuario(usuario);
 
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao134@gmail.com", null, List.of());
+
+            when(contaRepository.findById(1L)).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.criarBoletoCliente(req, auth));
+
+            assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+            verify(contaRepository).findById(1L);
         }
 
     }
