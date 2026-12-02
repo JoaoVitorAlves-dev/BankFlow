@@ -194,6 +194,27 @@ public class BoletoServiceTest {
             assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
         }
 
+        @Test
+        void deletarBoleto_erro_boleto_nao_encontrado() {
+            Boleto boleto = new Boleto();
+            Conta conta = new Conta();
+            Usuario usuario = new Usuario(1L, "joao", "012122121", "joao2121@gmail.com", "1234", Role.CLIENTE, StatusUsuario.ATIVO, List.of(conta));
+
+            boleto.setConta(conta);
+            conta.setUsuario(usuario);
+            boleto.setStatus(StatusBoleto.CANCELADO);
+
+            when(boletoRepository.findById(1L)).thenReturn(Optional.empty());
+
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao2121@gmail.com", null, List.of());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.deletarBoletoCliente(1L, auth));
+
+            verify(boletoRepository).findById(1L);
+            verify(boletoRepository, never()).delete(any(Boleto.class));
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        }
+
     }
 
 }
