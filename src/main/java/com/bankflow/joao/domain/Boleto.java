@@ -33,6 +33,14 @@ public class Boleto {
     public Boleto() {
     }
 
+    public Boleto(Long id, Conta conta, String codigoBarras, BigDecimal valor, LocalDate vencimento) {
+        this.id = id;
+        this.conta = conta;
+        this.codigoBarras = codigoBarras;
+        this.valor = valor;
+        this.vencimento = vencimento;
+    }
+
     public Long getId() {
         return id;
     }
