@@ -152,6 +152,27 @@ public class BoletoServiceTest {
             verify(boletoRepository).findById(1L);
         }
 
+        @Test
+        void deletarBoleto_erro_autenticacao() {
+            Boleto boleto = new Boleto();
+            Conta conta = new Conta();
+            Usuario usuario = new Usuario(1L, "joao", "012122121", "joao2121@gmail.com", "1234", Role.CLIENTE, StatusUsuario.ATIVO, List.of(conta));
+
+            boleto.setConta(conta);
+            conta.setUsuario(usuario);
+            boleto.setStatus(StatusBoleto.CANCELADO);
+
+            when(boletoRepository.findById(1L)).thenReturn(Optional.of(boleto));
+
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao20@gmail.com", null, List.of());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.deletarBoletoCliente(1L, auth));
+
+            verify(boletoRepository).findById(1L);
+            verify(boletoRepository, never()).delete(any(Boleto.class));
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        }
+
     }
 
 }
