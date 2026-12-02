@@ -19,15 +19,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -72,7 +74,26 @@ public class BoletoServiceTest {
             }
         }
 
+        @Test
+        void criarBoleto_conta_nao_encontrada() {
+            Conta conta = new Conta();
+            Usuario usuario = new Usuario(1L, "jao", "012-121-211-21", "joao1234@gmail.com", "1234", Role.CLIENTE, StatusUsuario.ATIVO, List.of(conta));
+            BoletoRequest req = new BoletoRequest(1L, "A", new BigDecimal("100.00"), LocalDate.of(2040, 5, 21));
+            conta.setUsuario(usuario);
 
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao1234@gmail.com", null, List.of());
+
+            when(contaRepository.findById(1L)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.criarBoletoCliente(req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(contaRepository).findById(1L);
+        }
+
+        void criarBoleto_erro_authentication() {
+
+        }
 
     }
 
