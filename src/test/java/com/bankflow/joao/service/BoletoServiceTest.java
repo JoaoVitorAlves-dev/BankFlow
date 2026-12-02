@@ -127,8 +127,31 @@ public class BoletoServiceTest {
             assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
             verify(contaRepository).findById(1L);
         }
-
     }
 
+    @Nested
+    class deletarBoleto_cliente {
+
+        @Test
+        void deletarBoleto() {
+            Boleto boleto = new Boleto();
+            Conta conta = new Conta();
+            Usuario usuario = new Usuario(1L, "joao", "012122121", "joao2121@gmail.com", "1234", Role.CLIENTE, StatusUsuario.ATIVO, List.of(conta));
+
+            boleto.setConta(conta);
+            conta.setUsuario(usuario);
+            boleto.setStatus(StatusBoleto.CANCELADO);
+
+            when(boletoRepository.findById(1L)).thenReturn(Optional.of(boleto));
+
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao2121@gmail.com", null, List.of());
+
+            service.deletarBoletoCliente(1L, auth);
+
+            verify(boletoRepository).delete(boleto);
+            verify(boletoRepository).findById(1L);
+        }
+
+    }
 
 }
