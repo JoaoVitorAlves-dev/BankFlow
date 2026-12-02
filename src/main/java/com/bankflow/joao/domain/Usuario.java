@@ -39,6 +39,17 @@ public class Usuario {
     public Usuario() {
     }
 
+    public Usuario(Long id, String nome, String cpf, String email, String password, Role role, StatusUsuario status, List<Conta> contas) {
+        this.id = id;
+        this.nome = nome;
+        this.cpf = cpf;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+        this.status = status;
+        this.contas = contas;
+    }
+
     public Long getId() {
         return id;
     }
