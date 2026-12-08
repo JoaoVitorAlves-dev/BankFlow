@@ -38,6 +38,7 @@ public class Conta {
     @Enumerated(EnumType.STRING)
     private StatusConta status = StatusConta.ATIVA;
 
+    @Version
     @Column(nullable = false)
     private Long version;
 
@@ -50,6 +51,19 @@ public class Conta {
     }
 
     public Conta() {
+    }
+
+    public Conta(Long id, Usuario usuario, Agencia agencia, String numero, TipoConta tipo, BigDecimal saldo, BigDecimal limite, StatusConta status, Long version, Instant criadaEm) {
+        this.id = id;
+        this.usuario = usuario;
+        this.agencia = agencia;
+        this.numero = numero;
+        this.tipo = tipo;
+        this.saldo = saldo;
+        this.limite = limite;
+        this.status = status;
+        this.version = version;
+        this.criadaEm = criadaEm;
     }
 
     public Long getId() {
