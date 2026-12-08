@@ -3,6 +3,7 @@ package com.bankflow.joao.service;
 import com.bankflow.joao.domain.Agencia;
 import com.bankflow.joao.dto.request.AgenciaRequest;
 import com.bankflow.joao.dto.response.AgenciaResponse;
+import com.bankflow.joao.mapper.AgenciaMapper;
 import com.bankflow.joao.repository.AgenciaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,18 +12,15 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.querydsl.QPageRequest;
+import org.springframework.data.domain.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.awt.print.Pageable;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AgenciaServiceTest {
@@ -38,6 +36,28 @@ public class AgenciaServiceTest {
 
     @Test
     void listarAgencias() {
+        Pageable pageable = PageRequest.of(0, 2, Sort.by("nome"));
+
+        Agencia a1 = new Agencia(1L, "0001", "Agencia 0001", "Joinvile", "SC");
+        Agencia a2 = new Agencia(2L, "0002", "Agencia 0002", "Joinvile", "SC");
+        Agencia a3 = new Agencia(3L, "0003", "Agencia 0003", "Joinvile", "SC");
+
+        Page<Agencia> paginas = new PageImpl<>(List.of(a1, a2, a3), pageable, 3);
+
+        when(agenciaRepository.findAll(pageable)).thenReturn(paginas);
+
+        Page<AgenciaResponse> listar = agenciaService.listar(pageable);
+
+        assertEquals(AgenciaMapper.toDTO(a1), listar.getContent().get(0));
+        assertEquals(AgenciaMapper.toDTO(a2), listar.getContent().get(1));
+        assertEquals(AgenciaMapper.toDTO(a3), listar.getContent().get(2));
+
+        assertEquals(3, listar.getTotalElements());
+        assertEquals(2, listar.getTotalPages());
+        assertEquals(0, listar.getNumber());
+        assertEquals(2, listar.getSize());
+
+        verify(agenciaRepository).findAll(pageable);
     }
 
     @Test

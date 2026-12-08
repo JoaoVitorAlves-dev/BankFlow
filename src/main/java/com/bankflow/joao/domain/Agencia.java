@@ -25,6 +25,14 @@ public class Agencia {
     public Agencia() {
     }
 
+    public Agencia(Long id, String codigo, String nome, String cidade, String estado) {
+        this.id = id;
+        this.codigo = codigo;
+        this.nome = nome;
+        this.cidade = cidade;
+        this.estado = estado;
+    }
+
     public Long getId() {
         return id;
     }
