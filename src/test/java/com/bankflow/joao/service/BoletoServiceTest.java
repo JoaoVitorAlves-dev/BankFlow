@@ -1,12 +1,7 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Boleto;
-import com.bankflow.joao.domain.Conta;
-import com.bankflow.joao.domain.Usuario;
-import com.bankflow.joao.domain.roles.Role;
-import com.bankflow.joao.domain.roles.StatusBoleto;
-import com.bankflow.joao.domain.roles.StatusConta;
-import com.bankflow.joao.domain.roles.StatusUsuario;
+import com.bankflow.joao.domain.*;
+import com.bankflow.joao.domain.roles.*;
 import com.bankflow.joao.dto.request.BoletoRequest;
 import com.bankflow.joao.dto.response.BoletoResponse;
 import com.bankflow.joao.mapper.BoletoMapper;
@@ -20,12 +15,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -48,6 +45,83 @@ public class BoletoServiceTest {
 
     @InjectMocks
     private BoletoService service;
+
+    @Nested
+    class listar {
+
+        @Test
+        void listarGerenteBoletos() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("marliesterdasilva@nokia.com", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2, Sort.by("valor"));
+
+            Usuario usuario = new Usuario(1L, "Marli Ester Tânia da Silva", "855.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "São Luís", "MA");
+
+            Gerente gerente = new Gerente(1L, usuario, agencia, "919", true);
+
+            Conta conta = new Conta(
+                    1L, usuario, agencia, "001", TipoConta.POUPANCA, new BigDecimal("1000.00"),
+                    new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now()
+            );
+
+            Boleto b1 = new Boleto(1L, conta, "194917009", new BigDecimal("1000.00"), LocalDate.of(2028, 8, 2));
+            Boleto b2 = new Boleto(2L, conta, "170091949", new BigDecimal("1000.00"), LocalDate.of(2027, 2, 5));
+            Boleto b3 = new Boleto(3L, conta, "100994917", new BigDecimal("1000.00"), LocalDate.of(2027, 5, 17));
+
+            Page<Boleto> paginas = new PageImpl<>(List.of(b1, b2, b3), pageable, 3);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(boletoRepository.findAllByContaAgenciaId(gerente.getAgencia().getId(), pageable)).thenReturn(paginas);
+
+            Page<BoletoResponse> resultado = service.listarGerente(auth, pageable);
+
+            assertEquals(BoletoMapper.toDTO(b1), resultado.getContent().get(0));
+            assertEquals(BoletoMapper.toDTO(b2), resultado.getContent().get(1));
+            assertEquals(BoletoMapper.toDTO(b3), resultado.getContent().get(2));
+
+            assertEquals(3, resultado.getTotalElements());
+            assertEquals(2, resultado.getTotalPages());
+            assertEquals(0, resultado.getNumber());
+            assertEquals(2, resultado.getSize());
+
+            verify(boletoRepository).findAllByContaAgenciaId(gerente.getAgencia().getId(), pageable);
+        }
+
+        @Test
+        void listarGerenteBoletosErroGerente() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("Thomas Diogo Rodrigo Almada", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.listarGerente(auth, pageable));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(boletoRepository, never()).findAllByContaAgenciaId(anyLong(), any());
+        }
+
+        @Test
+        void listarGerenteBoletos_gerente_inativo() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("marliesterdasilva@nokia.com", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2, Sort.by("valor"));
+
+            Usuario usuario = new Usuario(1L, "Marli Ester Tânia da Silva", "855.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "São Luís", "MA");
+
+            Gerente gerente = new Gerente(1L, usuario, agencia, "919", false);
+
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.listarGerente(auth, pageable));
+
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(boletoRepository, never()).findAllByContaAgenciaId(anyLong(), any());
+        }
+
+    }
 
     @Nested
     class criarBoleto {

@@ -27,6 +27,14 @@ public class Gerente {
     public Gerente() {
     }
 
+    public Gerente(Long id, Usuario usuario, Agencia agencia, String matricula, Boolean ativo) {
+        this.id = id;
+        this.usuario = usuario;
+        this.agencia = agencia;
+        this.matricula = matricula;
+        this.ativo = ativo;
+    }
+
     public Long getId() {
         return id;
     }
