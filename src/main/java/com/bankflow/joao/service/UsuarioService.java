@@ -1,5 +1,6 @@
 package com.bankflow.joao.service;
 
+import com.bankflow.joao.config.TokenService;
 import com.bankflow.joao.domain.Gerente;
 import com.bankflow.joao.domain.RefreshToken;
 import com.bankflow.joao.domain.Usuario;

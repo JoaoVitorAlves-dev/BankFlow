@@ -218,18 +218,12 @@ public class CartaoServiceTest {
         @Test
         void criarCartaoGerenteContaOuUsuarioEncerradaOuBloqueada() {
             Authentication auth = new UsernamePasswordAuthenticationToken("andreia_louise_rezende@universo3d.com.br", null, List.of());
-
             Usuario usuarioGerente = new Usuario(1L, "Andreia Louise Lorena Rezende", "171.853.538-40", "andreia_louise_rezende@universo3d.com.br", "4Kt9hRGiOf", Role.GERENTE, StatusUsuario.ATIVO, null);
             Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.BLOQUEADO, null);
-
             Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
-
             Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
-
             CartaoRequest req = new CartaoRequest(conta.getId(), "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"));
-
             Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "98983283510", true);
-
             Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
 
             when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
@@ -242,7 +236,192 @@ public class CartaoServiceTest {
             verify(gerenteRepository).findByUsuarioEmail(auth.getName());
             verify(cartaoRepository, never()).save(cartao);
         }
+    }
 
+    @Nested
+    class AtualizarCartaoGerente {
+
+        @Test
+        void atualizarCartaoGerente() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(cartaoRepository.save(cartao)).thenReturn(cartao);
+
+            CartaoResponse resposta = new CartaoResponse(conta.getId(), "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"), true);
+
+            try (MockedStatic<CartaoMapper> mocked = mockStatic(CartaoMapper.class)) {
+                mocked.when(() -> CartaoMapper.toDTO(cartao)).thenReturn(resposta);
+
+                CartaoResponse response = cartaoService.atualizarCartaoGerente(id, req, auth);
+
+                mocked.verify(() -> CartaoMapper.toDTO(cartao));
+                verify(cartaoRepository).findById(id);
+                verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+                verify(contaRepository).findById(req.contaId());
+                verify(cartaoRepository).save(cartao);
+                assertEquals(resposta, response);
+                assertEquals("2333", response.ultimos4());
+                assertEquals(Bandeira.ELO, response.bandeira());
+                assertEquals(YearMonth.of(2029, 8), response.validade());
+                assertEquals(0, new BigDecimal("3040.00").compareTo(response.limite()));
+            }
+        }
+
+        @Test
+        void atualizarCartaoGerenteCartaoNaoEncontrado() {
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+
+            when(cartaoRepository.findById(99L)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarCartaoGerente(99L, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(99L);
+            verify(gerenteRepository, never()).findByUsuarioEmail(auth.getName());
+            verify(contaRepository, never()).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void atualizarCartaoGerenteNaoEncontrado() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.BLOQUEADO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarCartaoGerente(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(contaRepository, never()).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void atualizarCartaoGerenteCartaoAgenciasDiferentes() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.BLOQUEADO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Agencia agencia2 = new Agencia(2L, "002", "Agencia 002", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
+            Conta conta = new Conta(1L, usuario, agencia2, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarCartaoGerente(id, req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(contaRepository, never()).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void atualizarCartaoGerenteContaNaoEncontrada() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarCartaoGerente(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void atualizarCartaoGerenteContasDiferentes() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.BLOQUEADO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            Conta conta2 = new Conta(1L, null, null, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta2, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarCartaoGerente(id, req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void atualizarCartaoGerenteCartaoDesativado() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ENCERRADO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.BLOQUEADO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", false);
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), false);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarCartaoGerente(id, req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
     }
 
 
