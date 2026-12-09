@@ -54,7 +54,7 @@ public class BoletoServiceTest {
             Authentication auth = new UsernamePasswordAuthenticationToken("marliesterdasilva@nokia.com", null, List.of());
             Pageable pageable = PageRequest.of(0, 2, Sort.by("valor"));
 
-            Usuario usuario = new Usuario(1L, "Marli Ester Tânia da Silva", "855.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(1L, "Marli Ester Tânia da Silva", "855.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.GERENTE, StatusUsuario.ATIVO, null);
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "São Luís", "MA");
 
             Gerente gerente = new Gerente(1L, usuario, agencia, "919", true);
@@ -106,11 +106,10 @@ public class BoletoServiceTest {
             Authentication auth = new UsernamePasswordAuthenticationToken("marliesterdasilva@nokia.com", null, List.of());
             Pageable pageable = PageRequest.of(0, 2, Sort.by("valor"));
 
-            Usuario usuario = new Usuario(1L, "Marli Ester Tânia da Silva", "855.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(1L, "Marli Ester Tânia da Silva", "855.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.GERENTE, StatusUsuario.ATIVO, null);
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "São Luís", "MA");
 
             Gerente gerente = new Gerente(1L, usuario, agencia, "919", false);
-
 
             when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
 

@@ -1,0 +1,249 @@
+package com.bankflow.joao.service;
+
+import com.bankflow.joao.domain.*;
+import com.bankflow.joao.domain.roles.*;
+import com.bankflow.joao.dto.request.CartaoRequest;
+import com.bankflow.joao.dto.response.CartaoResponse;
+import com.bankflow.joao.mapper.CartaoMapper;
+import com.bankflow.joao.repository.CartaoRepository;
+import com.bankflow.joao.repository.ContaRepository;
+import com.bankflow.joao.repository.GerenteRepository;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class CartaoServiceTest {
+
+    @Mock
+    CartaoRepository cartaoRepository;
+
+    @Mock
+    ContaRepository contaRepository;
+
+    @Mock
+    GerenteRepository gerenteRepository;
+
+    @InjectMocks
+    CartaoService cartaoService;
+
+    @Nested
+    class ListarCartaoGerentes {
+
+        @Test
+        void listarCartaoGerentes() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("Pietro Benjamin Martins", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2);
+
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+
+            Gerente gerente = new Gerente(1L, usuario, agencia, "01", true);
+
+            Usuario u1 = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario u2 = new Usuario(2L, "Laura Cristiane das Neves", "149.109.094-43", "laura-dasneves91@ambiente.sp.gov.br", "AqNdQNlKRG", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario u3 = new Usuario(3L, "Yago Manuel Pedro Henrique Carvalho", "689.857.008-04", "yago.manuel.carvalho@infouai.com", "htBkJLjJ4P", Role.CLIENTE, StatusUsuario.ATIVO, null);
+
+            Conta conta1 = new Conta(1L, u1, agencia, "0293", TipoConta.POUPANCA, new BigDecimal("2003.23"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Conta conta2 = new Conta(2L, u2, agencia, "2393", TipoConta.CORRENTE, new BigDecimal("4387.54"), new BigDecimal("8000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Conta conta3 = new Conta(3L, u3, agencia, "5593", TipoConta.CORRENTE, new BigDecimal("5329.02"), new BigDecimal("12000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            Cartao c1 = new Cartao(1L, conta1, "0932", Bandeira.MASTERCARD, YearMonth.of(2027, 5), new BigDecimal("2000.00"), true);
+            Cartao c2 = new Cartao(1L, conta2, "1299", Bandeira.VISA, YearMonth.of(2030, 7), new BigDecimal("5000.00"), true);
+            Cartao c3 = new Cartao(1L, conta3, "4321", Bandeira.ELO, YearMonth.of(2035, 2), new BigDecimal("10000.00"), true);
+
+            Page<Cartao> cartaos = new PageImpl<>(List.of(c1, c2, c3), pageable, 3);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(cartaoRepository.findAllByContaAgenciaId(gerente.getAgencia().getId(), pageable)).thenReturn(cartaos);
+
+            Page<CartaoResponse> resultado = cartaoService.listarCartaoGerente(auth, pageable);
+
+            assertEquals(CartaoMapper.toDTO(c1), resultado.getContent().get(0));
+            assertEquals(CartaoMapper.toDTO(c2), resultado.getContent().get(1));
+            assertEquals(CartaoMapper.toDTO(c3), resultado.getContent().get(2));
+
+            assertEquals(3, resultado.getTotalElements());
+            assertEquals(2, resultado.getTotalPages());
+            assertEquals(0, resultado.getNumber());
+            assertEquals(2, resultado.getSize());
+
+            verify(cartaoRepository).findAllByContaAgenciaId(gerente.getAgencia().getId(), pageable);
+        }
+
+        @Test
+        void listarCartaoGerentesGerenteNaoExiste() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("Giovanni Giovanni Assis", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2);
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.listarCartaoGerente(auth, pageable));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository, never()).findAllByContaAgenciaId(anyLong(), any());
+        }
+    }
+
+    @Nested
+    class CriarCartaoGerente {
+
+        @Test
+        void criarCartaoGerente() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("leandrotheobaptista@easytechconsultoria.com.br", null, List.of());
+
+            Usuario usuarioGerente = new Usuario(1L, "Bárbara Milena Barros", "771.561.938-80", "barbara.milena.barros@fortlar.com.br", "uP6kF3LZBK", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Nicolas Kauê da Paz", "694.729.478-91", "nicolas_dapaz@amure.com.br", "8OSm41iJWd", Role.CLIENTE, StatusUsuario.ATIVO, null);
+
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            CartaoRequest req = new CartaoRequest(conta.getId(), "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"));
+
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "98983283510", true);
+
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+
+            CartaoResponse resposta = new CartaoResponse(conta.getId(), "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(cartaoRepository.save(cartao)).thenReturn(cartao);
+
+            try (MockedStatic<CartaoMapper> mocked = mockStatic(CartaoMapper.class)) {
+                mocked.when(() -> CartaoMapper.toEntity(req, conta)).thenReturn(cartao);
+                mocked.when(() -> CartaoMapper.toDTO(cartao)).thenReturn(resposta);
+
+                CartaoResponse response = cartaoService.criarCartaoGerente(req, auth);
+
+                assertEquals(resposta, response);
+
+                verify(contaRepository).findById(req.contaId());
+                verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+                verify(cartaoRepository).save(cartao);
+            }
+        }
+
+        @Test
+        void criarCartaoGerenteContaNaoEncontrada() {
+            CartaoRequest req = new CartaoRequest(99L, "1234", Bandeira.ELO, YearMonth.of(2028, 8), new BigDecimal("2000.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("isaac_thales_lopes@outlock.com", null, List.of());
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.criarCartaoGerente(req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+
+            verify(contaRepository).findById(req.contaId());
+            verify(gerenteRepository, never()).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void criarCartaoGerenteNaoEncontrado() {
+            Usuario usuario = new Usuario(1L, "Lucca Theo Benjamin Cavalcanti", "893.726.554-06", "lucca_theo_cavalcanti@r7.com", "hX3rU3Hjr0", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "187", "agencia 0002", "Várzea Grande", "MT");
+
+            Conta conta = new Conta(1L, usuario, agencia, "200", TipoConta.POUPANCA, new BigDecimal("2030.30"), new BigDecimal("2000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            CartaoRequest req = new CartaoRequest(conta.getId(), "4313", Bandeira.ELO, YearMonth.of(2028, 8), new BigDecimal("2000.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("lucca_theo_cavalcanti@r7.com", null, List.of());
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.criarCartaoGerente(req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+
+            verify(contaRepository).findById(req.contaId());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void criarCartaoGerenteContaAgenciaDiferente() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("isaacnoahdarocha@netpont.com.br", null, List.of());
+
+            Usuario usuarioGerente = new Usuario(1L, "Isaac Noah Anderson da Rocha", "015.710.867-81", "isaacnoahdarocha@netpont.com.br", "cPO7m5bsbO", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Roberto Marcelo Assis", "323.346.217-49", "robertomarceloassis@badauy.com", "8HS1Nr1gLX", Role.CLIENTE, StatusUsuario.ATIVO, null);
+
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Agencia agenciafalsa = new Agencia(2L, "002", "Agencia 002", "São Luís", "MA");
+
+            Conta conta = new Conta(1L, usuario, agenciafalsa, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            CartaoRequest req = new CartaoRequest(conta.getId(), "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"));
+
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "98983283510", true);
+
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.criarCartaoGerente(req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(contaRepository).findById(req.contaId());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository, never()).save(cartao);
+        }
+
+        @Test
+        void criarCartaoGerenteContaOuUsuarioEncerradaOuBloqueada() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("andreia_louise_rezende@universo3d.com.br", null, List.of());
+
+            Usuario usuarioGerente = new Usuario(1L, "Andreia Louise Lorena Rezende", "171.853.538-40", "andreia_louise_rezende@universo3d.com.br", "4Kt9hRGiOf", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.BLOQUEADO, null);
+
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+
+            CartaoRequest req = new CartaoRequest(conta.getId(), "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"));
+
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "98983283510", true);
+
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.criarCartaoGerente(req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(contaRepository).findById(req.contaId());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository, never()).save(cartao);
+        }
+
+    }
+
+
+}
