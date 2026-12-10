@@ -205,6 +205,6 @@ public class CartaoService {
         }
 
         cartao.setAtivo(false);
-        cartaoRepository.delete(cartao);
+        cartaoRepository.save(cartao);
     }
 }
