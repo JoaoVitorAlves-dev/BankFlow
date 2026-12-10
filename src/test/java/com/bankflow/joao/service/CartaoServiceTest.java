@@ -376,11 +376,12 @@ public class CartaoServiceTest {
             CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
             Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
             Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
-            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.BLOQUEADO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario2 = new Usuario(3L, "Luana Eduarda", "569.447.383-33", "luana_eduarda@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
             Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
             Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
-            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
-            Conta conta2 = new Conta(1L, null, null, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Conta conta2 = new Conta(1L, usuario2, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
             Cartao cartao = new Cartao(1L, conta2, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
             cartao.setValidade(YearMonth.of(2029, 9));
 
@@ -538,9 +539,88 @@ public class CartaoServiceTest {
             verify(cartaoRepository).findById(id);
             verify(cartaoRepository, never()).save(any(Cartao.class));
         }
+    }
 
+    @Nested
+    class DeletarCartaoGerente {
 
+        @Test
+        void deletarCartaoGerente() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
 
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), false);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+
+            cartaoService.deletarCartaoGerente(id, auth);
+
+            ArgumentCaptor<Cartao> captor = ArgumentCaptor.forClass(Cartao.class);
+
+            verify(cartaoRepository).delete(captor.capture());
+
+            Cartao value = captor.getValue();
+
+            assertFalse(value.getAtivo());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository).findById(id);
+        }
+
+        @Test
+        void deletarCartaoGerenteAgenciasDiferentes() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Agencia agencia2 = new Agencia(12L, "002", "Agencia 002", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
+            Conta conta = new Conta(1L, usuario, agencia2, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), false);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.deletarCartaoGerente(id, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository).findById(id);
+            verify(cartaoRepository, never()).delete(cartao);
+        }
+
+        @Test
+        void deletarCartaoGerenteCartaoAindaAtivo() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("jaooo@gmail.com", null, List.of());
+
+            Usuario usuarioGerente = new Usuario(1L, "jv", "932.323.212-02", "jaooo@gmail.com", "SDAdsdaJ9", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuarioGerente, agencia, "2102392", true);
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.deletarCartaoGerente(id, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(cartaoRepository).findById(id);
+            verify(cartaoRepository, never()).delete(cartao);
+        }
     }
 
 
