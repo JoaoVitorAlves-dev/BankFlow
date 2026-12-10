@@ -656,7 +656,121 @@ public class CartaoServiceTest {
 
             verify(cartaoRepository).findAllByContaUsuarioEmail(auth.getName(), paginas);
         }
+    }
 
+    @Nested
+    class AtualizarProprioCartao {
+
+        @Test
+        void atualizarProprioCartao() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.MASTERCARD, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("luana_eduarda_goncalves@ceuazul.ind.br", null, List.of());
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(cartaoRepository.save(cartao)).thenReturn(cartao);
+
+            CartaoResponse resposta = new CartaoResponse(cartao.getConta().getId(), cartao.getUltimos4(), cartao.getBandeira(), cartao.getValidade(), cartao.getLimite(), cartao.getAtivo());
+
+            try(MockedStatic<CartaoMapper> mocked = mockStatic(CartaoMapper.class)) {
+                mocked.when(() -> CartaoMapper.toDTO(cartao)).thenReturn(resposta);
+
+                CartaoResponse response = cartaoService.atualizarProprioCartao(id, req, auth);
+
+                assertEquals(resposta, response);
+                verify(cartaoRepository).findById(id);
+                verify(contaRepository).findById(req.contaId());
+                verify(cartaoRepository).save(cartao);
+            }
+        }
+
+        @Test
+        void atualizarProprioCartaoCartaoNaoEncontrado() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.MASTERCARD, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("luana_eduarda_goncalves@ceuazul.ind.br", null, List.of());
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarProprioCartao(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository, never()).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void atualizarProprioCartaoContaNaoEncontrada() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.MASTERCARD, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("luana_eduarda_goncalves@ceuazul.ind.br", null, List.of());
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarProprioCartao(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(cartao);
+        }
+
+        @Test
+        void atualizarProprioCartaoSemPermissaoParaAlterarConta() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.MASTERCARD, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("maistalvesvocenaoentenda@gmail.com", null, List.of());
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarProprioCartao(id, req, auth));
+
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(cartao);
+        }
+
+        @Test
+        void atualizarProprioCartaoDesativado() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.MASTERCARD, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Authentication auth = new UsernamePasswordAuthenticationToken("luana_eduarda_goncalves@ceuazul.ind.br", null, List.of());
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), false);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarProprioCartao(id, req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(cartao);
+        }
     }
 
 
