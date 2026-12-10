@@ -871,5 +871,118 @@ public class CartaoServiceTest {
         }
     }
 
+    @Nested
+    class atualizar {
+
+        @Test
+        void atualizar() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+            CartaoResponse resposta = new CartaoResponse(conta.getId(), "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"), true);
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(cartaoRepository.save(cartao)).thenReturn(cartao);
+
+            try (MockedStatic<CartaoMapper> mocked = mockStatic(CartaoMapper.class)) {
+                mocked.when(() -> CartaoMapper.toDTO(cartao)).thenReturn(resposta);
+
+                CartaoResponse response = cartaoService.atualizar(id, req);
+
+                mocked.verify(() -> CartaoMapper.toDTO(cartao));
+                assertEquals(resposta, response);
+                verify(cartaoRepository).findById(id);
+                verify(contaRepository).findById(req.contaId());
+                verify(cartaoRepository).save(cartao);
+            }
+        }
+
+        @Test
+        void atualizarCartaoNaoEncontrado() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizar(id, req));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository, never()).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void atualiarCartaoContaNaoEncontrada() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Usuario usuario = new Usuario(1L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizar(id, req));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(cartao);
+        }
+
+        @Test
+        void atualizarCartaoContasDiferentes() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Usuario usuario = new Usuario(1L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario usuario2 = new Usuario(2L, "Luana Eduarda", "569.247.383-33", "luana_eduarda@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Agencia agencia2 = new Agencia(2L, "004", "Agencia 004", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Conta conta2 = new Conta(2L, usuario2, agencia2, "323", TipoConta.CORRENTE, new BigDecimal("300.00"), new BigDecimal("300.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta2, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizar(id, req));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(cartao);
+        }
+
+        @Test
+        void atualizarCartaoInativos() {
+            Long id = 1L;
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Usuario usuario = new Usuario(1L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), false);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizar(id, req));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(cartao);
+        }
+    }
+
 
 }
