@@ -773,5 +773,46 @@ public class CartaoServiceTest {
         }
     }
 
+    @Nested
+    class Listar {
+
+        @Test
+        void listar() {
+            Pageable paginas = PageRequest.of(0, 2);
+
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+
+            Usuario u1 = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario u2 = new Usuario(2L, "Laura Cristiane das Neves", "149.109.094-43", "laura-dasneves91@ambiente.sp.gov.br", "AqNdQNlKRG", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Usuario u3 = new Usuario(3L, "Yago Manuel Pedro Henrique Carvalho", "689.857.008-04", "yago.manuel.carvalho@infouai.com", "htBkJLjJ4P", Role.CLIENTE, StatusUsuario.ATIVO, null);
+
+            Conta conta1 = new Conta(1L, u1, agencia, "0293", TipoConta.POUPANCA, new BigDecimal("2003.23"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Conta conta2 = new Conta(2L, u2, agencia, "2393", TipoConta.CORRENTE, new BigDecimal("4387.54"), new BigDecimal("8000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Conta conta3 = new Conta(3L, u3, agencia, "5593", TipoConta.CORRENTE, new BigDecimal("5329.02"), new BigDecimal("12000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            Cartao c1 = new Cartao(1L, conta1, "0932", Bandeira.MASTERCARD, YearMonth.of(2027, 5), new BigDecimal("2000.00"), true);
+            Cartao c2 = new Cartao(1L, conta2, "1299", Bandeira.VISA, YearMonth.of(2030, 7), new BigDecimal("5000.00"), true);
+            Cartao c3 = new Cartao(1L, conta3, "4321", Bandeira.ELO, YearMonth.of(2035, 2), new BigDecimal("10000.00"), true);
+
+            Page<Cartao> cartoes = new PageImpl<>(List.of(c1, c2, c3), paginas, 3);
+
+            when(cartaoRepository.findAll(paginas)).thenReturn(cartoes);
+
+            Page<CartaoResponse> cartaos = cartaoService.listar(paginas);
+
+            assertEquals(CartaoMapper.toDTO(c1), cartaos.getContent().get(0));
+            assertEquals(CartaoMapper.toDTO(c2), cartaos.getContent().get(1));
+            assertEquals(CartaoMapper.toDTO(c3), cartaos.getContent().get(2));
+
+            assertEquals(3, cartaos.getTotalElements());
+            assertEquals(2, cartaos.getTotalPages());
+            assertEquals(0, cartaos.getNumber());
+            assertEquals(2, cartaos.getSize());
+
+            verify(cartaoRepository).findAll(paginas);
+        }
+
+    }
+
 
 }
