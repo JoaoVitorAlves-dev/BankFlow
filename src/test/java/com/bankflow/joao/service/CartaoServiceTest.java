@@ -141,8 +141,9 @@ public class CartaoServiceTest {
 
                 CartaoResponse response = cartaoService.criarCartaoGerente(req, auth);
 
+                mocked.verify(() -> CartaoMapper.toEntity(req, conta));
+                mocked.verify(() -> CartaoMapper.toDTO(cartao));
                 assertEquals(resposta, response);
-
                 verify(contaRepository).findById(req.contaId());
                 verify(gerenteRepository).findByUsuarioEmail(auth.getName());
                 verify(cartaoRepository).save(cartao);
@@ -359,7 +360,7 @@ public class CartaoServiceTest {
 
             when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
             when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
-            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.empty());
 
             ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.atualizarCartaoGerente(id, req, auth));
 
@@ -683,6 +684,7 @@ public class CartaoServiceTest {
 
                 CartaoResponse response = cartaoService.atualizarProprioCartao(id, req, auth);
 
+                mocked.verify(() -> CartaoMapper.toDTO(cartao));
                 assertEquals(resposta, response);
                 verify(cartaoRepository).findById(id);
                 verify(contaRepository).findById(req.contaId());
@@ -808,10 +810,65 @@ public class CartaoServiceTest {
             assertEquals(2, cartaos.getTotalPages());
             assertEquals(0, cartaos.getNumber());
             assertEquals(2, cartaos.getSize());
-
             verify(cartaoRepository).findAll(paginas);
         }
+    }
 
+    @Nested
+    class Criar {
+
+        @Test
+        void criar() {
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"), false);
+            CartaoResponse resposta = new CartaoResponse(cartao.getConta().getId(), cartao.getUltimos4(), cartao.getBandeira(), cartao.getValidade(), cartao.getLimite(), cartao.getAtivo());
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(cartaoRepository.save(cartao)).thenReturn(cartao);
+
+            try (MockedStatic<CartaoMapper> mocked = mockStatic(CartaoMapper.class)) {
+                mocked.when(() -> CartaoMapper.toEntity(req, conta)).thenReturn(cartao);
+                mocked.when(() -> CartaoMapper.toDTO(cartao)).thenReturn(resposta);
+
+                CartaoResponse response = cartaoService.criar(req);
+
+                mocked.verify(() -> CartaoMapper.toEntity(req, conta));
+                mocked.verify(() -> CartaoMapper.toDTO(cartao));
+                assertEquals(resposta, response);
+                verify(contaRepository).findById(req.contaId());
+                verify(cartaoRepository).save(cartao);
+            }
+        }
+
+        @Test
+        void criarCartaoNaoEncontrado() {
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.criar(req));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
+
+        @Test
+        void criarCartaoContaOuUsuarioInativos() {
+            CartaoRequest req = new CartaoRequest(1L, "2333", Bandeira.ELO, YearMonth.of(2029, 8), new BigDecimal("3040.00"));
+            Usuario usuario = new Usuario(2L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            assertThrows(ResponseStatusException.class, () -> cartaoService.criar(req));
+            verify(contaRepository).findById(req.contaId());
+            verify(cartaoRepository, never()).save(any(Cartao.class));
+        }
     }
 
 
