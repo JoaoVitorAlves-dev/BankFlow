@@ -623,5 +623,41 @@ public class CartaoServiceTest {
         }
     }
 
+    @Nested
+    class ListarCartaoCliente {
+
+        @Test
+        void listarCartaoCliente() {
+            Pageable paginas = PageRequest.of(0, 2);
+            Authentication auth = new UsernamePasswordAuthenticationToken("luana_eduarda_goncalves@ceuazul.ind.br", null, List.of());
+
+            Usuario usuario = new Usuario(1L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            Cartao c1 = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2032, 5), new BigDecimal("36000.00"), true);
+            Cartao c2 = new Cartao(2L, conta, "3256", Bandeira.VISA, YearMonth.of(2030, 4), new BigDecimal("9500.00"), true);
+            Cartao c3 = new Cartao(3L, conta, "4394", Bandeira.MASTERCARD, YearMonth.of(2035, 8), new BigDecimal("20000.00"), true);
+
+            Page<Cartao> page = new PageImpl<>(List.of(c1, c2, c3), paginas, 3);
+
+            when(cartaoRepository.findAllByContaUsuarioEmail(auth.getName(), paginas)).thenReturn(page);
+
+            Page<CartaoResponse> cartaos = cartaoService.listarCartaoCliente(auth, paginas);
+
+            assertEquals(CartaoMapper.toDTO(c1), cartaos.getContent().get(0));
+            assertEquals(CartaoMapper.toDTO(c2), cartaos.getContent().get(1));
+            assertEquals(CartaoMapper.toDTO(c3), cartaos.getContent().get(2));
+
+            assertEquals(3, cartaos.getTotalElements());
+            assertEquals(2, cartaos.getTotalPages());
+            assertEquals(0, cartaos.getNumber());
+            assertEquals(2, cartaos.getSize());
+
+            verify(cartaoRepository).findAllByContaUsuarioEmail(auth.getName(), paginas);
+        }
+
+    }
+
 
 }
