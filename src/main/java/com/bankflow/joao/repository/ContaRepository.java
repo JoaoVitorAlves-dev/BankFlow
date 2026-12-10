@@ -18,4 +18,6 @@ public interface ContaRepository extends JpaRepository<Conta, Long> {
 
     Page<ContaResponse> findAllByAgenciaId(Long id, Pageable pageable);
 
+    List<Conta> findAllByAgenciaId(Long id);
+
 }
