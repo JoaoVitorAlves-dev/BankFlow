@@ -36,6 +36,16 @@ public class Cartao {
     public Cartao() {
     }
 
+    public Cartao(Long id, Conta conta, String ultimos4, Bandeira bandeira, YearMonth validade, BigDecimal limite, Boolean ativo) {
+        this.id = id;
+        this.conta = conta;
+        this.ultimos4 = ultimos4;
+        this.bandeira = bandeira;
+        this.validade = validade;
+        this.limite = limite;
+        this.ativo = ativo;
+    }
+
     public Long getId() {
         return id;
     }

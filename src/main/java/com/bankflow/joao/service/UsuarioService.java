@@ -1,8 +1,7 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Gerente;
-import com.bankflow.joao.domain.RefreshToken;
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.config.TokenService;
+import com.bankflow.joao.domain.*;
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import com.bankflow.joao.dto.request.LoginRequest;
@@ -11,6 +10,8 @@ import com.bankflow.joao.dto.response.RefreshTokenResponse;
 import com.bankflow.joao.dto.response.TokenResponse;
 import com.bankflow.joao.dto.response.UsuarioResponse;
 import com.bankflow.joao.mapper.UsuarioMapper;
+import com.bankflow.joao.repository.AgenciaRepository;
+import com.bankflow.joao.repository.ContaRepository;
 import com.bankflow.joao.repository.GerenteRepository;
 import com.bankflow.joao.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
@@ -24,6 +25,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class UsuarioService {
 
@@ -33,14 +37,18 @@ public class UsuarioService {
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
     private final GerenteRepository gerenteRepository;
+    private final AgenciaRepository agenciaRepository;
+    private final ContaRepository contaRepository;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, RefreshTokenService refreshTokenService, TokenService tokenService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, GerenteRepository gerenteRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, RefreshTokenService refreshTokenService, TokenService tokenService, AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, GerenteRepository gerenteRepository, AgenciaRepository agenciaRepository, ContaRepository contaRepository) {
         this.usuarioRepository = usuarioRepository;
         this.refreshTokenService = refreshTokenService;
         this.tokenService = tokenService;
         this.authenticationManager = authenticationManager;
         this.passwordEncoder = passwordEncoder;
         this.gerenteRepository = gerenteRepository;
+        this.agenciaRepository = agenciaRepository;
+        this.contaRepository = contaRepository;
     }
 
     @Transactional
@@ -70,8 +78,18 @@ public class UsuarioService {
         Gerente gerente = gerenteRepository.findByUsuarioEmail(auth.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Gerente não encontrado."));
 
-        return usuarioRepository.findDistinctByAgenciaId(gerente.getAgencia().getId(), pageable)
-                .map(UsuarioMapper::toDTO);
+        Agencia agencia = agenciaRepository.findById(gerente.getAgencia().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agencia não encontrado."));
+
+        List<Conta> contas = contaRepository.findAllByAgenciaId(agencia.getId());
+
+        List<Long> ids = new ArrayList<>();
+
+        for (Conta c: contas) {
+            ids.add(c.getUsuario().getId());
+        }
+
+        return usuarioRepository.findAllByIdIn(ids, pageable);
     }
 
     @Transactional

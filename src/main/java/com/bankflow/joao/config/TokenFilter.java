@@ -1,6 +1,5 @@
 package com.bankflow.joao.config;
 
-import com.bankflow.joao.service.TokenService;
 import com.bankflow.joao.service.UsuarioDetailsService;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

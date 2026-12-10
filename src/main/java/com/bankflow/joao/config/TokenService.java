@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.config;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
