@@ -872,7 +872,7 @@ public class CartaoServiceTest {
     }
 
     @Nested
-    class atualizar {
+    class Atualizar {
 
         @Test
         void atualizar() {
@@ -982,6 +982,59 @@ public class CartaoServiceTest {
             verify(contaRepository).findById(req.contaId());
             verify(cartaoRepository, never()).save(cartao);
         }
+    }
+
+    @Nested
+    class deletar {
+
+        @Test
+        void deletar() {
+            Long id = 1L;
+            Usuario usuario = new Usuario(1L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), false);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+
+            cartaoService.deletar(1L);
+
+            verify(cartaoRepository).findById(id);
+            verify(cartaoRepository).delete(cartao);
+        }
+
+        @Test
+        void deletarCartaoNaoEncontrado() {
+            Long id = 99L;
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.deletar(id));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(cartaoRepository, never()).delete(any(Cartao.class));
+        }
+
+        @Test
+        void deletarCartaoAtivo() {
+            Long id = 1L;
+            Usuario usuario = new Usuario(1L, "Luana Eduarda Mariah Gonçalves", "569.447.383-33", "luana_eduarda_goncalves@ceuazul.ind.br", "UbUlQLbb5e", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0007", "Agencia 0007", "São Luís", "MA");
+            Conta conta = new Conta(1L, usuario, agencia, "3233", TipoConta.POUPANCA, new BigDecimal("4000.00"), new BigDecimal("30000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Cartao cartao = new Cartao(1L, conta, "2918", Bandeira.ELO, YearMonth.of(2030, 5), new BigDecimal("12000.00"), true);
+            cartao.setValidade(YearMonth.of(2029, 9));
+
+            when(cartaoRepository.findById(id)).thenReturn(Optional.of(cartao));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> cartaoService.deletar(id));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(cartaoRepository).findById(id);
+            verify(cartaoRepository, never()).delete(any(Cartao.class));
+        }
+
     }
 
 
