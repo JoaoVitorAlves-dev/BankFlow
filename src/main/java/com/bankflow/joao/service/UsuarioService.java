@@ -89,7 +89,7 @@ public class UsuarioService {
             ids.add(c.getUsuario().getId());
         }
 
-        return usuarioRepository.findAllByIdIn(ids, pageable);
+        return usuarioRepository.findAllByIdIn(ids, pageable).map(UsuarioMapper::toDTO);
     }
 
     @Transactional
