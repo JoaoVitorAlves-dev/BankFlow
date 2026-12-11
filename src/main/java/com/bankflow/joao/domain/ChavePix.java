@@ -37,6 +37,15 @@ public class ChavePix {
     public ChavePix() {
     }
 
+    public ChavePix(Long id, Conta conta, TipoChave tipo, String valor, Boolean ativa, Instant criadaEm) {
+        this.id = id;
+        this.conta = conta;
+        this.tipo = tipo;
+        this.valor = valor;
+        this.ativa = ativa;
+        this.criadaEm = criadaEm;
+    }
+
     public Long getId() {
         return id;
     }
