@@ -5,6 +5,7 @@ import com.bankflow.joao.domain.ChavePix;
 import com.bankflow.joao.domain.Conta;
 import com.bankflow.joao.domain.Usuario;
 import com.bankflow.joao.domain.roles.*;
+import com.bankflow.joao.dto.request.ChavePixRequest;
 import com.bankflow.joao.dto.response.ChavePixResponse;
 import com.bankflow.joao.mapper.ChavePixMapper;
 import com.bankflow.joao.repository.ChavePixRepository;
@@ -15,18 +16,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -75,6 +80,64 @@ public class ChavePixServiceTest {
             assertEquals(0, pages.getNumber());
             assertEquals(2, pages.getSize());
             verify(chavePixRepository).findAll(pageable);
+        }
+    }
+
+    @Nested
+    class Criar {
+
+        @Test
+        void criar() {
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePixRequest req = new ChavePixRequest(1L, TipoChave.ALEATORIA, "2999.99");
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true, Instant.now());
+            ChavePixResponse resposta = new ChavePixResponse(entity.getConta().getId(), entity.getTipo(), entity.getValor(), entity.getAtiva(), entity.getCriadaEm());
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+            when(chavePixRepository.save(entity)).thenReturn(entity);
+
+            try (MockedStatic<ChavePixMapper> mocked = mockStatic(ChavePixMapper.class)) {
+                mocked.when(() -> ChavePixMapper.toEntity(req, conta)).thenReturn(entity);
+                mocked.when(() -> ChavePixMapper.toDTO(entity)).thenReturn(resposta);
+
+                ChavePixResponse response = chavePixService.criar(req);
+
+                assertEquals(resposta, response);
+                mocked.verify(() -> ChavePixMapper.toEntity(req, conta));
+                mocked.verify(() -> ChavePixMapper.toDTO(entity));
+                verify(contaRepository).findById(req.contaId());
+                verify(chavePixRepository).save(entity);
+            }
+        }
+
+        @Test
+        void criarContaNaoEncontrada() {
+            ChavePixRequest req = new ChavePixRequest(1L, TipoChave.ALEATORIA, "2999.99");
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.criar(req));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(contaRepository).findById(req.contaId());
+            verify(chavePixRepository, never()).save(any(ChavePix.class));
+        }
+
+        @Test
+        void criarUsuarioInativo() {
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.BLOQUEADA, 1L, Instant.now());
+            ChavePixRequest req = new ChavePixRequest(1L, TipoChave.ALEATORIA, "2999.99");
+
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.criar(req));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(contaRepository).findById(req.contaId());
+            verify(chavePixRepository, never()).save(any(ChavePix.class));
         }
 
     }
