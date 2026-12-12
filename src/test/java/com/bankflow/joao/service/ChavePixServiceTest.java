@@ -172,6 +172,21 @@ public class ChavePixServiceTest {
             }
         }
 
+        @Test
+        void atualiarChavePixNaoEncontrada() {
+            Long id = 1L;
+            ChavePixRequest req = new ChavePixRequest(1L, TipoChave.ALEATORIA, "2999.99");
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.atualizar(id, req));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(contaRepository, never()).findById(req.contaId());
+            verify(chavePixRepository, never()).save(any(ChavePix.class));
+        }
+
+
     }
 
 
