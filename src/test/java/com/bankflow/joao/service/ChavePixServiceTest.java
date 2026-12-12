@@ -206,6 +206,26 @@ public class ChavePixServiceTest {
             verify(chavePixRepository, never()).save(any(ChavePix.class));
         }
 
+        @Test
+        void atualizarDesativados() {
+            Long id = 1L;
+            ChavePixRequest req = new ChavePixRequest(1L, TipoChave.ALEATORIA, "2999.99");
+
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.BLOQUEADA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+            when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.atualizar(id, req));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(contaRepository).findById(req.contaId());
+            verify(chavePixRepository, never()).save(any(ChavePix.class));
+        }
+
     }
 
 
