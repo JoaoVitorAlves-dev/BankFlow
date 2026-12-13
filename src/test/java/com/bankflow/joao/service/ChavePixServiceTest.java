@@ -396,4 +396,39 @@ public class ChavePixServiceTest {
         }
     }
 
+    @Nested
+    class VerPropriasChaves {
+
+        @Test
+        void verPropriasChaves() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("marliesterdasilva@nokia.com", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2);
+            Usuario ud = new Usuario(2L, "Marli Ester", "122.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "São Luís", "MA");
+            Conta conta = new Conta(1L, ud, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            ChavePix c1 = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2990.00", true, Instant.now());
+            ChavePix c2 = new ChavePix(2L, conta, TipoChave.CPF, "3220.00", true, Instant.now());
+            ChavePix c3 = new ChavePix(3L, conta, TipoChave.EMAIL, "8990.00", true, Instant.now());
+
+            Page<ChavePix> page = new PageImpl<>(List.of(c1, c2, c3), pageable, 3);
+
+            when(chavePixRepository.findAllByContaUsuarioEmail(auth.getName(), pageable)).thenReturn(page);
+
+            Page<ChavePixResponse> pages = chavePixService.verPropriasChaves(auth, pageable);
+
+            assertEquals(ChavePixMapper.toDTO(c1), pages.getContent().get(0));
+            assertEquals(ChavePixMapper.toDTO(c2), pages.getContent().get(1));
+            assertEquals(ChavePixMapper.toDTO(c3), pages.getContent().get(2));
+
+            verify(chavePixRepository).findAllByContaUsuarioEmail(auth.getName(), pageable);
+            assertEquals(3, pages.getTotalElements());
+            assertEquals(2, pages.getTotalPages());
+            assertEquals(0, pages.getNumber());
+            assertEquals(2, pages.getSize());
+        }
+    }
+
+
+
 }
