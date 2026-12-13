@@ -1,9 +1,6 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Agencia;
-import com.bankflow.joao.domain.ChavePix;
-import com.bankflow.joao.domain.Conta;
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.*;
 import com.bankflow.joao.domain.roles.*;
 import com.bankflow.joao.dto.request.ChavePixRequest;
 import com.bankflow.joao.dto.response.ChavePixResponse;
@@ -24,6 +21,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -159,7 +158,7 @@ public class ChavePixServiceTest {
             when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
             when(chavePixRepository.save(entity)).thenReturn(entity);
 
-            try(MockedStatic<ChavePixMapper> mocked = mockStatic(ChavePixMapper.class)) {
+            try (MockedStatic<ChavePixMapper> mocked = mockStatic(ChavePixMapper.class)) {
                 mocked.when(() -> ChavePixMapper.toDTO(entity)).thenReturn(resposta);
 
                 ChavePixResponse response = chavePixService.atualizar(id, req);
@@ -214,7 +213,7 @@ public class ChavePixServiceTest {
             Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
             Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.BLOQUEADA, 1L, Instant.now());
-            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false , Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
 
             when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
             when(contaRepository.findById(req.contaId())).thenReturn(Optional.of(conta));
@@ -236,7 +235,7 @@ public class ChavePixServiceTest {
             Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
             Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
-            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false  , Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
 
             when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
 
@@ -273,7 +272,7 @@ public class ChavePixServiceTest {
             Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
             Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
-            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true  , Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true, Instant.now());
 
             when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
 
@@ -295,7 +294,7 @@ public class ChavePixServiceTest {
             Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
             Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
-            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true  , Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true, Instant.now());
 
             when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
 
@@ -334,7 +333,7 @@ public class ChavePixServiceTest {
             Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
             Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
-            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false  , Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
 
             when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
 
@@ -344,7 +343,57 @@ public class ChavePixServiceTest {
             verify(chavePixRepository).findById(id);
             verify(chavePixRepository, never()).save(any(ChavePix.class));
         }
+    }
 
+    @Nested
+    class VerChaveGerente {
+
+        @Test
+        void verChaveGerente() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("marliesterdasilva@nokia.com", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2);
+            Usuario usuario = new Usuario(1L, "Marli Ester Tânia da Silva", "855.889.713-10", "marliesterdasilva@nokia.com", "PXb1Cr03cb", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "São Luís", "MA");
+            Gerente gerente = new Gerente(1L, usuario, agencia, "919", true);
+
+            Usuario ud = new Usuario(2L, "Marli Ester", "122.889.713-10", "marliester@nokia.com", "PXb1Cr03cb", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Conta conta = new Conta(1L, ud, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            ChavePix c1 = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2990.00", true, Instant.now());
+            ChavePix c2 = new ChavePix(2L, conta, TipoChave.CPF, "3220.00", true, Instant.now());
+            ChavePix c3 = new ChavePix(3L, conta, TipoChave.EMAIL, "8990.00", true, Instant.now());
+
+            Page<ChavePix> pages = new PageImpl<>(List.of(c1, c2, c3), pageable, 3);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(chavePixRepository.findAllByContaAgenciaId(gerente.getAgencia().getId(), pageable)).thenReturn(pages);
+
+            Page<ChavePixResponse> page = chavePixService.verChaveGerente(auth, pageable);
+
+            assertEquals(ChavePixMapper.toDTO(c1), page.getContent().get(0));
+            assertEquals(ChavePixMapper.toDTO(c2), page.getContent().get(1));
+            assertEquals(ChavePixMapper.toDTO(c3), page.getContent().get(2));
+
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(chavePixRepository).findAllByContaAgenciaId(gerente.getAgencia().getId(), pageable);
+            assertEquals(3, page.getTotalElements());
+            assertEquals(2, page.getTotalPages());
+            assertEquals(0, page.getNumber());
+            assertEquals(2, page.getSize());
+        }
+
+        @Test
+        void verChaveGerenteNaoEncontrado() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("joao@gmail.com", null, List.of());
+            Pageable pageable = PageRequest.of(0, 2);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.verChaveGerente(auth, pageable));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+        }
     }
 
 }
