@@ -14,6 +14,7 @@ import com.bankflow.joao.repository.GerenteRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -224,6 +225,64 @@ public class ChavePixServiceTest {
             assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
             verify(contaRepository).findById(req.contaId());
             verify(chavePixRepository, never()).save(any(ChavePix.class));
+        }
+    }
+
+    @Nested
+    class Deletar {
+
+        @Test
+        void deletar() {
+            Long id = 1L;
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false  , Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            chavePixService.deletar(id);
+
+            ArgumentCaptor<ChavePix> captor = ArgumentCaptor.forClass(ChavePix.class);
+
+            verify(chavePixRepository).delete(captor.capture());
+
+            ChavePix value = captor.getValue();
+
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository).delete(entity);
+            assertEquals(usuario, value.getConta().getUsuario());
+            assertEquals(agencia, value.getConta().getAgencia());
+            assertEquals(conta, value.getConta());
+        }
+
+        @Test
+        void deletarChavePixNaoEncontrada() {
+            Long id = 99L;
+            when(chavePixRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletar(id));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).delete(any(ChavePix.class));
+        }
+
+        @Test
+        void deletarFalse() {
+            Long id = 1L;
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true  , Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletar(id));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).delete(entity);
         }
 
     }
