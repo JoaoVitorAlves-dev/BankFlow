@@ -239,7 +239,7 @@ public class ChavePixServiceTest {
 
             when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
 
-            chavePixService.deletar(id);
+            chavePixService.deletarAuthenticado(id);
 
             ArgumentCaptor<ChavePix> captor = ArgumentCaptor.forClass(ChavePix.class);
 
@@ -259,7 +259,7 @@ public class ChavePixServiceTest {
             Long id = 99L;
             when(chavePixRepository.findById(id)).thenReturn(Optional.empty());
 
-            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletar(id));
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletarAuthenticado(id));
 
             assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
             verify(chavePixRepository).findById(id);
@@ -276,7 +276,7 @@ public class ChavePixServiceTest {
 
             when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
 
-            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletar(id));
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletarAuthenticado(id));
 
             assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
             verify(chavePixRepository).findById(id);
@@ -631,4 +631,193 @@ public class ChavePixServiceTest {
             verify(chavePixRepository, never()).save(any(ChavePix.class));
         }
     }
+
+    @Nested
+    class DesativarClienteChave {
+
+        @Test
+        void desativarClienteChave() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+            when(chavePixRepository.save(entity)).thenReturn(entity);
+
+            chavePixService.desativarClienteChave(id, auth);
+
+            assertFalse(entity.getAtiva());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository).save(entity);
+        }
+
+        @Test
+        void desativarClienteChaveNaoEncontrada() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.desativarClienteChave(id, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).save(any(ChavePix.class));
+        }
+
+        @Test
+        void desativarClienteEmailsDiferentes() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.desativarClienteChave(id, auth));
+
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).save(any(ChavePix.class));
+        }
+
+        @Test
+        void desativarClienteContaOuUsuarioDesativados() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.BLOQUEADA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.desativarClienteChave(id, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).save(any(ChavePix.class));
+        }
+    }
+
+    @Nested
+    class DeletarAuthenticado {
+
+        @Test
+        void deletar() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            chavePixService.deletarAuthenticado(id, auth);
+
+            ArgumentCaptor<ChavePix> captor = ArgumentCaptor.forClass(ChavePix.class);
+
+            verify(chavePixRepository).delete(captor.capture());
+
+            ChavePix value = captor.getValue();
+
+            verify(chavePixRepository).findById(id);
+            assertFalse(value.getAtiva());
+            assertEquals(TipoConta.CORRENTE, value.getConta().getTipo());
+        }
+
+        @Test
+        void deletarChavePixNaoEncontrada() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletarAuthenticado(id, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).delete(any(ChavePix.class));
+        }
+
+        @Test
+        void deletarNaoAuthenticado() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletarAuthenticado(id, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).delete(any(ChavePix.class));
+        }
+
+        @Test
+        void deletarChavePixAtiva() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", true, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletarAuthenticado(id, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).delete(any(ChavePix.class));
+        }
+
+        @Test
+        void deletarContaDesativada() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ENCERRADA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletarAuthenticado(id, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).delete(any(ChavePix.class));
+        }
+
+        @Test
+        void deletarUsuarioDesativado() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("levi.thiago.fernandes@focoreducao.com.br", null, List.of());
+            Usuario usuario = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "929129", TipoConta.CORRENTE, new BigDecimal("39293.90"), new BigDecimal("23999.00"), StatusConta.ATIVA, 1L, Instant.now());
+            ChavePix entity = new ChavePix(1L, conta, TipoChave.ALEATORIA, "2999.99", false, Instant.now());
+
+            when(chavePixRepository.findById(id)).thenReturn(Optional.of(entity));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> chavePixService.deletarAuthenticado(id, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(chavePixRepository).findById(id);
+            verify(chavePixRepository, never()).delete(any(ChavePix.class));
+        }
+
+    }
+
 }

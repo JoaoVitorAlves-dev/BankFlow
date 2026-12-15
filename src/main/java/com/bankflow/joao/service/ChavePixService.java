@@ -11,8 +11,6 @@ import com.bankflow.joao.mapper.ChavePixMapper;
 import com.bankflow.joao.repository.ChavePixRepository;
 import com.bankflow.joao.repository.ContaRepository;
 import com.bankflow.joao.repository.GerenteRepository;
-import com.bankflow.joao.service.qrcode.QrCodeService;
-import org.hibernate.annotations.NotFound;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -20,21 +18,17 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
-
 @Service
 public class ChavePixService {
 
     private final ChavePixRepository chavePixRepository;
     private final ContaRepository contaRepository;
     private final GerenteRepository gerenteRepository;
-    private final QrCodeService qrCodeService;
 
-    public ChavePixService(ChavePixRepository chavePixRepository, ContaRepository contaRepository, GerenteRepository gerenteRepository, QrCodeService qrCodeService) {
+    public ChavePixService(ChavePixRepository chavePixRepository, ContaRepository contaRepository, GerenteRepository gerenteRepository) {
         this.chavePixRepository = chavePixRepository;
         this.contaRepository = contaRepository;
         this.gerenteRepository = gerenteRepository;
-        this.qrCodeService = qrCodeService;
     }
 
     public Page<ChavePixResponse> visualizar(Pageable pageable) {
@@ -72,7 +66,7 @@ public class ChavePixService {
         return ChavePixMapper.toDTO(chavePixRepository.save(chavePix));
     }
 
-    public void deletar(Long id) {
+    public void deletarAuthenticado(Long id) {
         ChavePix chavePix = chavePixRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ChavePix não encontrada."));
 
@@ -160,7 +154,7 @@ public class ChavePixService {
         chavePixRepository.save(chavePix);
     }
 
-    public void deletar(Long id, Authentication auth) {
+    public void deletarAuthenticado(Long id, Authentication auth) {
         ChavePix chavePix = chavePixRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ChavePix não encontrada."));
 
