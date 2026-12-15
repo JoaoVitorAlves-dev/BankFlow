@@ -38,7 +38,7 @@ public class ChavePixController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
-        chavePixService.deletar(id);
+        chavePixService.deletarAuthenticado(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
@@ -76,7 +76,7 @@ public class ChavePixController {
 
     @DeleteMapping("/minhas/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id, Authentication auth) {
-        chavePixService.deletar(id, auth);
+        chavePixService.deletarAuthenticado(id, auth);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
