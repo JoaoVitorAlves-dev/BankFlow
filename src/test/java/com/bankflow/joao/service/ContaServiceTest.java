@@ -9,6 +9,7 @@ import com.bankflow.joao.domain.roles.StatusConta;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import com.bankflow.joao.domain.roles.TipoConta;
 import com.bankflow.joao.dto.response.ContaResponse;
+import com.bankflow.joao.mapper.ContaMapper;
 import com.bankflow.joao.repository.AgenciaRepository;
 import com.bankflow.joao.repository.ContaRepository;
 import com.bankflow.joao.repository.GerenteRepository;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -109,7 +111,44 @@ public class ContaServiceTest {
             verify(gerenteRepository).findByUsuarioEmail(auth.getName());
             verify(contaRepository, never()).findAllByAgenciaId(gerente.getAgencia().getId(), pageable);
         }
+    }
 
+    @Nested
+    class VerConta {
+
+        @Test
+        void verConta() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Usuario u1 = new Usuario(1L, "Levi Thiago Geraldo Fernandes", "263.972.023-64", "levi.thiago.fernandes@focoreducao.com.br", "F0oOl7OPSc", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Conta conta = new Conta(1L, u1, agencia, "0293", TipoConta.POUPANCA, new BigDecimal("2003.23"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            ContaResponse resposta = new ContaResponse(u1.getId(), agencia.getId(), "0293", TipoConta.POUPANCA, new BigDecimal("2003.23"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            when(contaRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(conta));
+
+            try (MockedStatic<ContaMapper> mocked = mockStatic(ContaMapper.class)) {
+                mocked.when(() -> ContaMapper.toDTO(conta)).thenReturn(resposta);
+
+                ContaResponse response = contaService.verConta(auth);
+
+                mocked.verify(() -> ContaMapper.toDTO(conta));
+                assertEquals(resposta, response);
+                verify(contaRepository).findByUsuarioEmail(auth.getName());
+            }
+        }
+
+        @Test
+        void verContaNaoEncontrada() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+
+            when(contaRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.verConta(auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(contaRepository).findByUsuarioEmail(auth.getName());
+        }
     }
 
 }
