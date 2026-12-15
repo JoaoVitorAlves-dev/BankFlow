@@ -56,7 +56,7 @@ public class CartaoServiceTest {
 
         @Test
         void listarCartaoGerentes() {
-            Authentication auth = new UsernamePasswordAuthenticationToken("Pietro Benjamin Martins", null, List.of());
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
             Pageable pageable = PageRequest.of(0, 2);
 
             Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
