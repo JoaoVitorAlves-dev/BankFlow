@@ -8,13 +8,13 @@ import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusConta;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import com.bankflow.joao.domain.roles.TipoConta;
+import com.bankflow.joao.dto.request.ContaRequest;
 import com.bankflow.joao.dto.response.ContaResponse;
 import com.bankflow.joao.mapper.ContaMapper;
 import com.bankflow.joao.repository.AgenciaRepository;
 import com.bankflow.joao.repository.ContaRepository;
 import com.bankflow.joao.repository.GerenteRepository;
 import com.bankflow.joao.repository.UsuarioRepository;
-import jakarta.persistence.Table;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,7 +36,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -148,6 +149,123 @@ public class ContaServiceTest {
 
             assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
             verify(contaRepository).findByUsuarioEmail(auth.getName());
+        }
+    }
+
+    @Nested
+    class CriarGerentePermission{
+
+        @Test
+        void criarGerentePermission() {
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "mariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            Usuario u = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Gerente gerente = new Gerente(1L, u, agencia, "01", true);
+            ContaRequest req = new ContaRequest(usuario.getId(), agencia.getId(), "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+
+            Conta entity = new Conta(
+                    1L, usuario, agencia, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"),
+                    new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now()
+            );
+
+            ContaResponse resposta = new ContaResponse(entity.getUsuario().getId(), entity.getAgencia().getId(), entity.getNumero(),
+                    entity.getTipo(), entity.getSaldo(), entity.getLimite(), entity.getStatus(), entity.getVersion(), entity.getCriadaEm());
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(usuarioRepository.findById(req.usuarioId())).thenReturn(Optional.of(usuario));
+            when(contaRepository.save(entity)).thenReturn(entity);
+
+            try (MockedStatic<ContaMapper> mocked = mockStatic(ContaMapper.class)) {
+                mocked.when(() -> ContaMapper.toEntity(req, agencia, usuario)).thenReturn(entity);
+                mocked.when(() -> ContaMapper.toDTO(entity)).thenReturn(resposta);
+
+                ContaResponse response = contaService.criarGerentePermission(req, auth);
+
+                assertEquals(resposta, response);
+                mocked.verify(() -> ContaMapper.toEntity(req, agencia, usuario));
+                mocked.verify(() -> ContaMapper.toDTO(entity));
+                verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+                verify(usuarioRepository).findById(req.usuarioId());
+                verify(contaRepository).save(entity);
+            }
+        }
+
+        @Test
+        void criarGerentePermissionGerenteNaoEncontrado() {
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolmariafigueiredo@aprimor.com", null, List.of());
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "mariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            ContaRequest req = new ContaRequest(usuario.getId(), agencia.getId(), "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.criarGerentePermission(req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(usuarioRepository, never()).findById(req.usuarioId());
+            verify(contaRepository, never()).save(any(Conta.class));
+        }
+
+        @Test
+        void criarGerentePermissionUsuarioNaoEncontrado() {
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "mariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            Usuario u = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Gerente gerente = new Gerente(1L, u, agencia, "01", true);
+            ContaRequest req = new ContaRequest(usuario.getId(), agencia.getId(), "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(usuarioRepository.findById(req.usuarioId())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.criarGerentePermission(req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(usuarioRepository).findById(req.usuarioId());
+            verify(contaRepository, never()).save(any(Conta.class));
+        }
+
+        @Test
+        void criarGerentePermissionUsuarioDesativado() {
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "mariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.CLIENTE, StatusUsuario.ENCERRADO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            Usuario u = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Gerente gerente = new Gerente(1L, u, agencia, "01", true);
+            ContaRequest req = new ContaRequest(usuario.getId(), agencia.getId(), "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(usuarioRepository.findById(req.usuarioId())).thenReturn(Optional.of(usuario));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.criarGerentePermission(req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(usuarioRepository).findById(req.usuarioId());
+            verify(contaRepository, never()).save(any(Conta.class));
+        }
+
+        @Test
+        void criarGerentePermissionUsuarioNaoPossuiRoleCliente() {
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "mariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            Usuario u = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Gerente gerente = new Gerente(1L, u, agencia, "01", true);
+            ContaRequest req = new ContaRequest(usuario.getId(), agencia.getId(), "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(usuarioRepository.findById(req.usuarioId())).thenReturn(Optional.of(usuario));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.criarGerentePermission(req, auth));
+
+            assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(usuarioRepository).findById(req.usuarioId());
+            verify(contaRepository, never()).save(any(Conta.class));
         }
     }
 
