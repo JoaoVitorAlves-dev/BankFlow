@@ -1,7 +1,7 @@
 package com.bankflow.joao.mapper;
 
-import com.bankflow.joao.domain.ChavePix;
-import com.bankflow.joao.domain.Conta;
+import com.bankflow.joao.domain.entity.ChavePix;
+import com.bankflow.joao.domain.entity.Conta;
 import com.bankflow.joao.dto.request.ChavePixRequest;
 import com.bankflow.joao.dto.response.ChavePixResponse;
 import lombok.experimental.UtilityClass;

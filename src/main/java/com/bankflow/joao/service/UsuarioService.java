@@ -1,7 +1,7 @@
 package com.bankflow.joao.service;
 
 import com.bankflow.joao.config.TokenService;
-import com.bankflow.joao.domain.*;
+import com.bankflow.joao.domain.entity.*;
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import com.bankflow.joao.dto.request.LoginRequest;

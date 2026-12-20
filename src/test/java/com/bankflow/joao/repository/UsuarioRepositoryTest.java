@@ -1,9 +1,8 @@
 package com.bankflow.joao.repository;
 
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusUsuario;
-import com.bankflow.joao.dto.response.UsuarioResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

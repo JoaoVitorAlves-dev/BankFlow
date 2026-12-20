@@ -1,8 +1,8 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.ChavePix;
-import com.bankflow.joao.domain.Conta;
-import com.bankflow.joao.domain.Gerente;
+import com.bankflow.joao.domain.entity.ChavePix;
+import com.bankflow.joao.domain.entity.Conta;
+import com.bankflow.joao.domain.entity.Gerente;
 import com.bankflow.joao.domain.roles.StatusConta;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import com.bankflow.joao.dto.request.ChavePixRequest;

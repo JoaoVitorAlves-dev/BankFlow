@@ -1,8 +1,8 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Agencia;
-import com.bankflow.joao.domain.Gerente;
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.entity.Agencia;
+import com.bankflow.joao.domain.entity.Gerente;
+import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import com.bankflow.joao.dto.request.GerenteRequest;

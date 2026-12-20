@@ -1,6 +1,6 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Gerente;
+import com.bankflow.joao.domain.entity.Gerente;
 import com.bankflow.joao.dto.response.LancamentoResponse;
 import com.bankflow.joao.mapper.LancamentoMapper;
 import com.bankflow.joao.repository.GerenteRepository;

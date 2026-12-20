@@ -1,7 +1,7 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.RefreshToken;
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.entity.RefreshToken;
+import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.repository.RefreshTokenRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Value;

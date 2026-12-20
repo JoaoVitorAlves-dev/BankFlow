@@ -1,9 +1,8 @@
-package com.bankflow.joao.domain;
+package com.bankflow.joao.domain.entity;
 
 import com.bankflow.joao.domain.roles.StatusParcela;
 import jakarta.persistence.*;
 
-import javax.annotation.processing.Generated;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

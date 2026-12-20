@@ -1,6 +1,6 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.*;
+import com.bankflow.joao.domain.entity.*;
 import com.bankflow.joao.domain.roles.*;
 import com.bankflow.joao.dto.request.CartaoRequest;
 import com.bankflow.joao.dto.response.CartaoResponse;

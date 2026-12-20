@@ -1,6 +1,6 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Agencia;
+import com.bankflow.joao.domain.entity.Agencia;
 import com.bankflow.joao.dto.request.AgenciaRequest;
 import com.bankflow.joao.dto.response.AgenciaResponse;
 import com.bankflow.joao.mapper.AgenciaMapper;

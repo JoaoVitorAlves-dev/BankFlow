@@ -1,6 +1,6 @@
 package com.bankflow.joao.repository;
 
-import com.bankflow.joao.domain.*;
+import com.bankflow.joao.domain.entity.*;
 import com.bankflow.joao.domain.roles.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

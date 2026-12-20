@@ -1,4 +1,4 @@
-package com.bankflow.joao.domain;
+package com.bankflow.joao.domain.entity;
 
 import com.bankflow.joao.domain.roles.StatusTransacao;
 import com.bankflow.joao.domain.roles.TipoTransacao;
@@ -35,7 +35,7 @@ public class Transacao {
     @Column(nullable = false, name = "chave_destino")
     private String chaveDestino;
 
-    @Column(nullable = false, name = "idempotency_key")
+    @Column(nullable = false, unique = true, name = "idempotency_key")
     private String idempotencykey;
 
     @Column(nullable = false, name = "criada_em")

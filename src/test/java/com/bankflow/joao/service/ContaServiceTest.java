@@ -1,9 +1,9 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Agencia;
-import com.bankflow.joao.domain.Conta;
-import com.bankflow.joao.domain.Gerente;
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.entity.Agencia;
+import com.bankflow.joao.domain.entity.Conta;
+import com.bankflow.joao.domain.entity.Gerente;
+import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusConta;
 import com.bankflow.joao.domain.roles.StatusUsuario;
@@ -268,5 +268,30 @@ public class ContaServiceTest {
             verify(contaRepository, never()).save(any(Conta.class));
         }
     }
+
+    @Nested
+    class atualizarGerentePermission {
+
+        @Test
+        void atualizarGerentePermission() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            ContaRequest req = new ContaRequest(1L, 1L, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "igueiredo@aprimor.com", "t2Lo4ShbtD", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Usuario ug = new Usuario(2L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Gerente gerente = new Gerente(1L, usuario, agencia, "01", true);
+
+            when(contaRepository.findById(1L)).thenReturn(Optional.of(conta));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+
+            try (MockedStatic<ContaMapper> mocked = mockStatic(ContaMapper.class)) {
+
+            }
+        }
+
+    }
+
 
 }

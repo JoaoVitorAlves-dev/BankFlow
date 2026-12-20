@@ -1,6 +1,6 @@
 package com.bankflow.joao.repository;
 
-import com.bankflow.joao.domain.Cartao;
+import com.bankflow.joao.domain.entity.Cartao;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,7 +1,7 @@
 package com.bankflow.joao.mapper;
 
-import com.bankflow.joao.domain.Conta;
-import com.bankflow.joao.domain.Transacao;
+import com.bankflow.joao.domain.entity.Conta;
+import com.bankflow.joao.domain.entity.Transacao;
 import com.bankflow.joao.dto.request.TransacaoRequest;
 import com.bankflow.joao.dto.response.TransacaoResponse;
 import lombok.experimental.UtilityClass;

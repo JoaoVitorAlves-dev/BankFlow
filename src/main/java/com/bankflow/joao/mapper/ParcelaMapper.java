@@ -1,7 +1,7 @@
 package com.bankflow.joao.mapper;
 
-import com.bankflow.joao.domain.Emprestimo;
-import com.bankflow.joao.domain.Parcela;
+import com.bankflow.joao.domain.entity.Emprestimo;
+import com.bankflow.joao.domain.entity.Parcela;
 import com.bankflow.joao.dto.request.ParcelaRequest;
 import com.bankflow.joao.dto.response.ParcelaResponse;
 import lombok.experimental.UtilityClass;

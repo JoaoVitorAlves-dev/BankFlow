@@ -1,6 +1,6 @@
 package com.bankflow.joao.mapper;
 
-import com.bankflow.joao.domain.Agencia;
+import com.bankflow.joao.domain.entity.Agencia;
 import com.bankflow.joao.dto.request.AgenciaRequest;
 import com.bankflow.joao.dto.response.AgenciaResponse;
 import lombok.experimental.UtilityClass;

@@ -1,4 +1,4 @@
-package com.bankflow.joao.domain;
+package com.bankflow.joao.domain.entity;
 
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusUsuario;

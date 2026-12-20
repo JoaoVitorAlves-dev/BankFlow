@@ -1,7 +1,7 @@
 package com.bankflow.joao.repository;
 
-import com.bankflow.joao.domain.Endereco;
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.entity.Endereco;
+import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.domain.roles.Role;
 import com.bankflow.joao.domain.roles.StatusUsuario;
 import org.junit.jupiter.api.BeforeEach;

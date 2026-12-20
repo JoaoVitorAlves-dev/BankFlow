@@ -1,7 +1,7 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Endereco;
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.entity.Endereco;
+import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.dto.request.EnderecoRequest;
 import com.bankflow.joao.dto.response.EnderecoResponse;
 import com.bankflow.joao.mapper.EnderecoMapper;

@@ -1,6 +1,6 @@
 package com.bankflow.joao.service;
 
-import com.bankflow.joao.domain.Usuario;
+import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.repository.UsuarioRepository;
 import lombok.NonNull;
 import org.springframework.http.HttpStatus;
