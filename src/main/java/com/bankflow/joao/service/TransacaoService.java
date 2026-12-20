@@ -50,7 +50,7 @@ public class TransacaoService {
     }
 
     @Transactional
-    public TransacaoResponse criar(TransacaoRequest req) {
+    public TransacaoResponse criar(String idempotencyKey, TransacaoRequest req) {
         Conta contaOrigem = contaRepository.findById(req.contaOrigemId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Conta não encontrada."));
         Conta contaDestino = contaRepository.findById(req.contaDestinoId())
@@ -73,6 +73,7 @@ public class TransacaoService {
         contaRepository.save(contaOrigem);
 
         Transacao entity = TransacaoMapper.toEntity(req, contaDestino, contaOrigem);
+        entity.setIdempotencykey(idempotencyKey);
         entity.setStatus(StatusTransacao.CONCLUIDA);
 
         return TransacaoMapper.toDTO(transacaoRepository.save(entity));

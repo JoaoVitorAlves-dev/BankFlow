@@ -14,7 +14,6 @@ public record TransacaoRequest(
         @NotNull TipoTransacao tipo,
         @NotNull @Positive BigDecimal valor,
         @NotNull StatusTransacao status,
-        @NotBlank String chaveDestino,
-        @NotBlank String idempotencyKey
+        @NotBlank String chaveDestino
 ) {
 }

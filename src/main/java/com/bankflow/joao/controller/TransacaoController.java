@@ -32,8 +32,8 @@ public class TransacaoController {
     }
 
     @PostMapping
-    public ResponseEntity<TransacaoResponse> criar(@RequestBody @Valid TransacaoRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(transacaoService.criar(req));
+    public ResponseEntity<TransacaoResponse> criar(@RequestHeader(value = "Idempotency-Key") String idempotencyKey, @RequestBody @Valid TransacaoRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(transacaoService.criar(idempotencyKey, req));
     }
 
     @PostMapping("/minhas")
