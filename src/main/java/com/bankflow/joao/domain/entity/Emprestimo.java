@@ -32,6 +32,15 @@ public class Emprestimo {
     public Emprestimo() {
     }
 
+    public Emprestimo(Long id, Conta conta, BigDecimal valor, BigDecimal taxa_juros, Integer qtdParcelas, StatusEmprestimo statusEmprestimo) {
+        this.id = id;
+        this.conta = conta;
+        this.valor = valor;
+        this.taxa_juros = taxa_juros;
+        this.qtdParcelas = qtdParcelas;
+        this.statusEmprestimo = statusEmprestimo;
+    }
+
     public Long getId() {
         return id;
     }

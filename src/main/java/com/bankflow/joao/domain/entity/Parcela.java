@@ -33,6 +33,15 @@ public class Parcela {
     public Parcela() {
     }
 
+    public Parcela(Long id, Emprestimo emprestimo, Integer numero, BigDecimal valor, LocalDate vencimento, StatusParcela status) {
+        this.id = id;
+        this.emprestimo = emprestimo;
+        this.numero = numero;
+        this.valor = valor;
+        this.vencimento = vencimento;
+        this.status = status;
+    }
+
     public Long getId() {
         return id;
     }

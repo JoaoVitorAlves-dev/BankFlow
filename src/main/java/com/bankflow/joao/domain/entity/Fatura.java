@@ -34,6 +34,15 @@ public class Fatura {
     public Fatura() {
     }
 
+    public Fatura(Long id, Cartao cartao, YearMonth mesRef, BigDecimal valorTotal, LocalDate vencimento, StatusFatura status) {
+        this.id = id;
+        this.cartao = cartao;
+        this.mesRef = mesRef;
+        this.valorTotal = valorTotal;
+        this.vencimento = vencimento;
+        this.status = status;
+    }
+
     public Long getId() {
         return id;
     }

@@ -29,6 +29,15 @@ public class Endereco {
     public Endereco() {
     }
 
+    public Endereco(Long id, Usuario usuario, String rua, String cidade, String estado, String cep) {
+        this.id = id;
+        this.usuario = usuario;
+        this.rua = rua;
+        this.cidade = cidade;
+        this.estado = estado;
+        this.cep = cep;
+    }
+
     public Long getId() {
         return id;
     }

@@ -33,6 +33,15 @@ public class Lancamento {
     public Lancamento() {
     }
 
+    public Lancamento(Long id, Transacao transacao, Conta conta, TipoLancamento tipo, BigDecimal valor, BigDecimal saldoApos) {
+        this.id = id;
+        this.transacao = transacao;
+        this.conta = conta;
+        this.tipo = tipo;
+        this.valor = valor;
+        this.saldoApos = saldoApos;
+    }
+
     public Long getId() {
         return id;
     }

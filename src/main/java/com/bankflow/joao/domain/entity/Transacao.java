@@ -49,6 +49,18 @@ public class Transacao {
     public Transacao() {
     }
 
+    public Transacao(Long id, Conta origem, Conta destino, TipoTransacao tipo, BigDecimal valor, StatusTransacao status, String chaveDestino, String idempotencykey, Instant criadaEm) {
+        this.id = id;
+        this.origem = origem;
+        this.destino = destino;
+        this.tipo = tipo;
+        this.valor = valor;
+        this.status = status;
+        this.chaveDestino = chaveDestino;
+        this.idempotencykey = idempotencykey;
+        this.criadaEm = criadaEm;
+    }
+
     public Long getId() {
         return id;
     }

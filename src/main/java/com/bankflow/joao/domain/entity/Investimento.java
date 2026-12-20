@@ -33,6 +33,15 @@ public class Investimento {
     public Investimento() {
     }
 
+    public Investimento(Long id, Conta conta, TipoInvestimento tipo, BigDecimal valorAplicado, BigDecimal taxaAnual, LocalDate vencimento) {
+        this.id = id;
+        this.conta = conta;
+        this.tipo = tipo;
+        this.valorAplicado = valorAplicado;
+        this.taxaAnual = taxaAnual;
+        this.vencimento = vencimento;
+    }
+
     public Long getId() {
         return id;
     }
