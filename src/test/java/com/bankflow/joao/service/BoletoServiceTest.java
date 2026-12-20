@@ -8,6 +8,7 @@ import com.bankflow.joao.mapper.BoletoMapper;
 import com.bankflow.joao.repository.BoletoRepository;
 import com.bankflow.joao.repository.ContaRepository;
 import com.bankflow.joao.repository.GerenteRepository;
+import com.bankflow.joao.service.pagamento.BoletoService;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

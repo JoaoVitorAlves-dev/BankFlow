@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.service.auth;
 
 import com.bankflow.joao.domain.entity.Usuario;
 import com.bankflow.joao.repository.UsuarioRepository;

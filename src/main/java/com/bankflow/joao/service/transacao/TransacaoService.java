@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.service.transacao;
 
 import com.bankflow.joao.domain.entity.Conta;
 import com.bankflow.joao.domain.entity.Gerente;

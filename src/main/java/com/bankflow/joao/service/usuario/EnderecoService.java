@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.service.usuario;
 
 import com.bankflow.joao.domain.entity.Endereco;
 import com.bankflow.joao.domain.entity.Usuario;

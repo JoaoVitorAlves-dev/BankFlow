@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.service.usuario;
 
 import com.bankflow.joao.config.TokenService;
 import com.bankflow.joao.domain.entity.*;
@@ -14,6 +14,7 @@ import com.bankflow.joao.repository.AgenciaRepository;
 import com.bankflow.joao.repository.ContaRepository;
 import com.bankflow.joao.repository.GerenteRepository;
 import com.bankflow.joao.repository.UsuarioRepository;
+import com.bankflow.joao.service.auth.RefreshTokenService;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

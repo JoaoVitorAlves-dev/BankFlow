@@ -1,7 +1,7 @@
 package com.bankflow.joao.controller;
 
 import com.bankflow.joao.dto.response.LancamentoResponse;
-import com.bankflow.joao.service.LancamentoService;
+import com.bankflow.joao.service.transacao.LancamentoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;

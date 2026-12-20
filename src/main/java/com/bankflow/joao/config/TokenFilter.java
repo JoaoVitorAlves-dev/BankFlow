@@ -1,6 +1,6 @@
 package com.bankflow.joao.config;
 
-import com.bankflow.joao.service.UsuarioDetailsService;
+import com.bankflow.joao.service.auth.UsuarioDetailsService;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

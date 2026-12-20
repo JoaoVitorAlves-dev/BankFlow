@@ -2,7 +2,7 @@ package com.bankflow.joao.controller;
 
 import com.bankflow.joao.dto.request.GerenteRequest;
 import com.bankflow.joao.dto.response.GerenteResponse;
-import com.bankflow.joao.service.GerenteService;
+import com.bankflow.joao.service.conta.GerenteService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.service.pagamento;
 
 import com.bankflow.joao.domain.entity.ChavePix;
 import com.bankflow.joao.domain.entity.Conta;

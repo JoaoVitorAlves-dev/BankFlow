@@ -2,7 +2,7 @@ package com.bankflow.joao.controller;
 
 import com.bankflow.joao.dto.request.EmprestimoRequest;
 import com.bankflow.joao.dto.response.EmprestimoResponse;
-import com.bankflow.joao.service.EmprestimoService;
+import com.bankflow.joao.service.credito.EmprestimoService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

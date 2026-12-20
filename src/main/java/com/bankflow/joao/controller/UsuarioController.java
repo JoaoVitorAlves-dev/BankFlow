@@ -6,7 +6,7 @@ import com.bankflow.joao.dto.request.RegisterRequest;
 import com.bankflow.joao.dto.response.RefreshTokenResponse;
 import com.bankflow.joao.dto.response.TokenResponse;
 import com.bankflow.joao.dto.response.UsuarioResponse;
-import com.bankflow.joao.service.UsuarioService;
+import com.bankflow.joao.service.usuario.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

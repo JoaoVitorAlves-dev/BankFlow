@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.service.cartao;
 
 import com.bankflow.joao.domain.entity.Cartao;
 import com.bankflow.joao.domain.entity.Fatura;

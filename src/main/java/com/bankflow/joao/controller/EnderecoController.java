@@ -2,7 +2,7 @@ package com.bankflow.joao.controller;
 
 import com.bankflow.joao.dto.request.EnderecoRequest;
 import com.bankflow.joao.dto.response.EnderecoResponse;
-import com.bankflow.joao.service.EnderecoService;
+import com.bankflow.joao.service.usuario.EnderecoService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

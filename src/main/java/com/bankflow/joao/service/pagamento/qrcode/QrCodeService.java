@@ -1,4 +1,4 @@
-package com.bankflow.joao.service.qrcode;
+package com.bankflow.joao.service.pagamento.qrcode;
 
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;

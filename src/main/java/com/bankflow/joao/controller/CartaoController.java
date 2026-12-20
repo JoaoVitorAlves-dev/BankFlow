@@ -2,7 +2,7 @@ package com.bankflow.joao.controller;
 
 import com.bankflow.joao.dto.request.CartaoRequest;
 import com.bankflow.joao.dto.response.CartaoResponse;
-import com.bankflow.joao.service.CartaoService;
+import com.bankflow.joao.service.cartao.CartaoService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
