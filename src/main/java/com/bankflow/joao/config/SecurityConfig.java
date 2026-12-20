@@ -148,6 +148,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/lancamentos/meus").authenticated()
                         .requestMatchers(HttpMethod.GET, "/lancamentos/gerente").authenticated()
 
+                        .requestMatchers("/webhooks/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(tokenFilter, UsernamePasswordAuthenticationFilter.class);
