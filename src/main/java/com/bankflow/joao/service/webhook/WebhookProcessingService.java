@@ -19,7 +19,7 @@ public class WebhookProcessingService {
     private final RetryService retryService;
     private final ObjectMapper objectMapper;
 
-    public WebhookPublisherService(WebhookRepository webhookRepository, RetryService retryService, ObjectMapper objectMapper) {
+    public WebhookProcessingService(WebhookRepository webhookRepository, RetryService retryService, ObjectMapper objectMapper) {
         this.webhookRepository = webhookRepository;
         this.retryService = retryService;
         this.objectMapper = objectMapper;
