@@ -1,4 +1,4 @@
-package com.bankflow.joao.service;
+package com.bankflow.joao.service.webhook;
 
 import com.bankflow.joao.domain.entity.OutboxEvent;
 import com.bankflow.joao.domain.entity.WebhookEvent;
