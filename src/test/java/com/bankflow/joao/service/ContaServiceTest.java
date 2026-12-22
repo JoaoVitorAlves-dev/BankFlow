@@ -305,6 +305,23 @@ public class ContaServiceTest {
             }
         }
 
+        @Test
+        void atualizarGerentePermissionContaNaoEncontrada() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            ContaRequest req = new ContaRequest(1L, 1L, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+
+            when(contaRepository.findById(1L)).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.atualizarGerentePermission(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+
+            verify(contaRepository).findById(1L);
+            verify(gerenteRepository, never()).findByUsuarioEmail(auth.getName());
+            verify(contaRepository, never()).save(any(Conta.class));
+        }
+
     }
 
 
