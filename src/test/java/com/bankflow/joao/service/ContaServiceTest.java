@@ -34,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -282,13 +283,25 @@ public class ContaServiceTest {
             Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
             Conta conta = new Conta(1L, usuario, agencia, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
             Usuario ug = new Usuario(2L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
-            Gerente gerente = new Gerente(1L, usuario, agencia, "01", true);
+            Gerente gerente = new Gerente(1L, ug, agencia, "01", true);
+
+            ContaResponse resposta = new ContaResponse(conta.getUsuario().getId(), conta.getAgencia().getId(), conta.getNumero(), conta.getTipo(), conta.getSaldo(),
+                    conta.getLimite(), conta.getStatus(), conta.getVersion(), conta.getCriadaEm());
 
             when(contaRepository.findById(1L)).thenReturn(Optional.of(conta));
             when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+            when(contaRepository.save(conta)).thenReturn(conta);
 
             try (MockedStatic<ContaMapper> mocked = mockStatic(ContaMapper.class)) {
+                mocked.when(() -> ContaMapper.toEntity(req, agencia, usuario)).thenReturn(conta);
+                mocked.when(() -> ContaMapper.toDTO(conta)).thenReturn(resposta);
 
+                ContaResponse response = contaService.atualizarGerentePermission(id, req, auth);
+
+                assertEquals(resposta, response);
+                verify(contaRepository).findById(1L);
+                verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+                verify(contaRepository).save(conta);
             }
         }
 

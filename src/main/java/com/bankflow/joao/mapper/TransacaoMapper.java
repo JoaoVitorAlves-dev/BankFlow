@@ -13,7 +13,6 @@ public class TransacaoMapper {
         Transacao transacao = new Transacao();
         transacao.setChaveDestino(req.chaveDestino());
         transacao.setDestino(destino);
-        transacao.setIdempotencykey(req.idempotencyKey());
         transacao.setOrigem(origem);
         transacao.setStatus(req.status());
         transacao.setTipo(req.tipo());
