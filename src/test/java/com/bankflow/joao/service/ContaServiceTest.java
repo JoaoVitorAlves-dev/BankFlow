@@ -481,6 +481,22 @@ public class ContaServiceTest {
             verify(contaRepository).findById(1L);
             verify(contaRepository).delete(conta);
         }
+
+        @Test
+        void deleteByIdGerenteNaoEncontrado() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.deleteById(id, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(contaRepository, never()).findById(1L);
+            verify(contaRepository, never()).delete(any(Conta.class));
+        }
+
     }
 
 }
