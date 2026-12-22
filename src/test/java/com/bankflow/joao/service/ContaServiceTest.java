@@ -390,7 +390,7 @@ public class ContaServiceTest {
         }
 
         @Test
-        void atualiarGerentePermissionUsuarioDesativado() {
+        void atualiarGerentePermissionUsuarioInativo() {
             Long id = 1L;
             Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
             ContaRequest req = new ContaRequest(1L, 1L, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
@@ -399,6 +399,29 @@ public class ContaServiceTest {
             Conta conta = new Conta(1L, usuario, agencia, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
             Usuario ug = new Usuario(2L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ENCERRADO, null);
             Gerente gerente = new Gerente(1L, ug, agencia, "01", true);
+
+            when(contaRepository.findById(1L)).thenReturn(Optional.of(conta));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.atualizarGerentePermission(id, req, auth));
+
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+
+            verify(contaRepository).findById(1L);
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
+            verify(contaRepository, never()).save(any(Conta.class));
+        }
+
+        @Test
+        void atualiarGerentePermissionGerenteInativo() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            ContaRequest req = new ContaRequest(1L, 1L, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "igueiredo@aprimor.com", "t2Lo4ShbtD", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
+            Usuario ug = new Usuario(2L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "nicolemariafigueiredo@aprimor.com", "t2Lo4ShbtD", Role.GERENTE, StatusUsuario.ATIVO, null);
+            Gerente gerente = new Gerente(1L, ug, agencia, "01", false);
 
             when(contaRepository.findById(1L)).thenReturn(Optional.of(conta));
             when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.of(gerente));
