@@ -34,7 +34,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -319,6 +318,27 @@ public class ContaServiceTest {
 
             verify(contaRepository).findById(1L);
             verify(gerenteRepository, never()).findByUsuarioEmail(auth.getName());
+            verify(contaRepository, never()).save(any(Conta.class));
+        }
+
+        @Test
+        void atualizarGerentePermissionGerenteNaoEncontrado() {
+            Long id = 1L;
+            Authentication auth = new UsernamePasswordAuthenticationToken("nicolemariafigueiredo@aprimor.com", null, List.of());
+            ContaRequest req = new ContaRequest(1L, 1L, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), StatusConta.ATIVA, 1L);
+            Usuario usuario = new Usuario(1L, "Nicole Maria Teresinha Figueiredo", "217.660.601-96", "igueiredo@aprimor.com", "t2Lo4ShbtD", Role.CLIENTE, StatusUsuario.ATIVO, null);
+            Agencia agencia = new Agencia(1L, "0001", "Agencia 0001", "Olinda", "PE");
+            Conta conta = new Conta(1L, usuario, agencia, "21332", TipoConta.CORRENTE, new BigDecimal("2999.99"), new BigDecimal("5000.00"), StatusConta.ATIVA, 1L, Instant.now());
+
+            when(contaRepository.findById(1L)).thenReturn(Optional.of(conta));
+            when(gerenteRepository.findByUsuarioEmail(auth.getName())).thenReturn(Optional.empty());
+
+            ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> contaService.atualizarGerentePermission(id, req, auth));
+
+            assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+
+            verify(contaRepository).findById(1L);
+            verify(gerenteRepository).findByUsuarioEmail(auth.getName());
             verify(contaRepository, never()).save(any(Conta.class));
         }
 
